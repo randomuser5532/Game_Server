@@ -8,6 +8,7 @@ public class Player {
     public int money; 
     public int exp = 0; 
     public int level = 0; 
+    public boolean isAdmin = false; 
 
     public Player(String name) {
         this.name = name; 
@@ -24,7 +25,8 @@ public class Player {
         + "Money: " + this.money + "\r\n"
         + "Experience: " + this.exp + "\r\n"
         + "Level: " + this.level + "\r\n"
-        + "Items: " + this.items;
+        + "Items: " + this.items
+        + "Admin: " + this.isAdmin + "\r\n";
     }
 
     public int getRequiredExp() {

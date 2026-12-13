@@ -81,17 +81,6 @@ public class Main {
         System.out.println("Received From Client: " + input);
         if (input.equals("stats")) {
             sendMessage(client, state.player.getStats());
-            // name roomid money items
-            //sendMessage(client, "Name: " + state.player.name);
-            //sendMessage(client, "RoomID: " + state.player.roomID);
-            //sendMessage(client, "Money: " + state.player.money);
-            //sendMessage(client, "items: " + state.player.items);
-            //System.out.println("printing players items");
-            //System.out.println(state.player.items.get(0));
-            //System.out.println("Size of players items" + state.player.items.size());
-            //for (int i = 0; i < state.player.items.size(); i++) {
-            //    System.out.println("["+i+"]: " + state.player.items.get(i));
-            //}
 
         }
         if (input.equals("plant seed")) {
@@ -99,23 +88,13 @@ public class Main {
             if (state.player.items.contains("seed") && state.player.items.contains("soil") && state.player.items.contains("water")) {
                 System.out.println("Player has all items to plant seed");
                 state.player.items.remove("seed");
-                //sendMessage(client, "Seed has been removed");
                 state.player.items.remove("soil");
-                //sendMessage(client, "Soil has been removed");
                 state.player.items.remove("water");
-                //sendMessage(client, "Water has been removed");
                 state.player.items.add("plant");
-                //sendMessage(client, "Plant has been added");
             }
             else {
                 sendMessage(client, "You need seed soil water");
             }
-            //state.player.items.remove("seed");
-            //sendMessage(client, "seed removed");
-            //sendMessage(client, "Items: " + state.player.items);
-            //state.player.items.add("plant");
-            //sendMessage(client, "plant added");
-            //sendMessage(client, "Items: " + state.player.items);
         
             PlayerManager.savePlayer(state.player);
         }
@@ -234,17 +213,6 @@ public class Main {
                     sendMessage(client, "Incorrect password, please try again");
                 }
                 
-                // my previous login password code, now above being updated to the hashes...
-                /*String username = input.trim();
-                Player player = PlayerManager.loadPlayer(state.username);
-
-                if (player != null && input.equals(player.password)) {
-                    state.player = player;
-                    state.state = ClientState.AUTHENTICATED;
-                    sendMessage(client, "Welcome, " + player.name + "!");
-                } else {
-                    sendMessage(client, "Incorrect password, please try again");
-                }*/
 
             }
         }
