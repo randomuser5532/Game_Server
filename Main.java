@@ -158,6 +158,8 @@ public class Main {
                 state.player.money += 40;
                 System.out.println("+$40 added, money is now " + state.player.money);
                 sendMessage(client, "+$40 added, money is now " + state.player.money);
+                state.player.exp += 20;
+                sendMessage(client, "experience increased by 20");
             }
         }
         
