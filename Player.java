@@ -25,7 +25,7 @@ public class Player {
         + "Money: " + this.money + "\r\n"
         + "Experience: " + this.exp + "\r\n"
         + "Level: " + this.level + "\r\n"
-        + "Items: " + this.items
+        + "Items: " + this.items + "\r\n"
         + "Admin: " + this.isAdmin + "\r\n";
     }
 
