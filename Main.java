@@ -1,4 +1,3 @@
-
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.channels.*;
@@ -81,17 +80,19 @@ public class Main {
         sendMessage(client, "Inside handle input function");
         System.out.println("Received From Client: " + input);
         if (input.equals("stats")) {
+            sendMessage(client, state.player.getStats());
             // name roomid money items
-            sendMessage(client, "Name: " + state.player.name);
-            sendMessage(client, "RoomID: " + state.player.roomID);
-            sendMessage(client, "Money: " + state.player.money);
-            sendMessage(client, "items: " + state.player.items);
-            System.out.println("printing players items");
-            System.out.println(state.player.items.get(0));
-            System.out.println("Size of players items" + state.player.items.size());
-            for (int i = 0; i < state.player.items.size(); i++) {
-                System.out.println("["+i+"]: " + state.player.items.get(i));
-            }
+            //sendMessage(client, "Name: " + state.player.name);
+            //sendMessage(client, "RoomID: " + state.player.roomID);
+            //sendMessage(client, "Money: " + state.player.money);
+            //sendMessage(client, "items: " + state.player.items);
+            //System.out.println("printing players items");
+            //System.out.println(state.player.items.get(0));
+            //System.out.println("Size of players items" + state.player.items.size());
+            //for (int i = 0; i < state.player.items.size(); i++) {
+            //    System.out.println("["+i+"]: " + state.player.items.get(i));
+            //}
+
         }
         if (input.equals("plant seed")) {
             sendMessage(client, "you want to plant seed");
@@ -154,81 +155,80 @@ public class Main {
     }
 
     public static void clientLogin(SocketChannel client, Client state, String input) throws IOException {
-
-            //MENU, LOGIN_USERNAME, LOGIN_PASSWORD, REGISTER_USERNAME, REGISTER_PASSWORD, AUTHENTICATED
-            switch (state.state) {
-                case MENU -> {
-                    switch(input.trim()) {
-                        case "1" -> {
-                            state.state = ClientState.LOGIN_USERNAME;
-                            sendMessage(client, "Login Username: ");
-                        }
-                        case "2" -> {
-                            state.state = ClientState.REGISTER_USERNAME;
-                            sendMessage(client, "Choose username: ");
-                        }
-                        default -> sendMessage(client, "1: Login, 2: Sign up");
+        //MENU, LOGIN_USERNAME, LOGIN_PASSWORD, REGISTER_USERNAME, REGISTER_PASSWORD, AUTHENTICATED
+        switch (state.state) {
+            case MENU -> {
+                switch(input.trim()) {
+                    case "1" -> {
+                        state.state = ClientState.LOGIN_USERNAME;
+                        sendMessage(client, "Login Username: ");
                     }
-                }
-                
-                case LOGIN_USERNAME, REGISTER_USERNAME -> {
-                    String username = input.trim(); 
-                    boolean signingUp = state.state == ClientState.REGISTER_USERNAME;
-                    if (!username.matches("[a-zA-Z0-9_]{1,24}")) {
-                        sendMessage(client, "Use 1-24 letters, numbers, or underscores. Try again: ");
-                    } else if (signingUp && PlayerManager.playerExists(username)) {
-                        sendMessage(client, "That username is taken. Please choose another: ");
-                    } else if (!signingUp && !PlayerManager.playerExists(username)) {
-                        sendMessage(client, "Player not found. Please try another username: ");
-                    } else {
-                        state.username = username;
-                        state.state = signingUp ? ClientState.REGISTER_PASSWORD : ClientState.LOGIN_PASSWORD;
-                        sendMessage(client, signingUp ? "Choose a Password: " : "Enter your password: ");
+                    case "2" -> {
+                        state.state = ClientState.REGISTER_USERNAME;
+                        sendMessage(client, "Choose username: ");
                     }
-                }
-
-                case REGISTER_PASSWORD -> {
-                    byte[] password = input.getBytes(StandardCharsets.UTF_8);
-                    if (password.length == 0 || password.length > 72) {
-                        sendMessage(client, "Choose a password between 1 and 72 UTF-8 bytes.");
-                        return;
-                    }
-                    byte[] salt = new byte[16];
-                    new SecureRandom().nextBytes(salt);
-                    Player player = new Player(state.username);
-                    player.passwordHash = OpenBSDBCrypt.generate(password, salt, 12);
-                    PlayerManager.savePlayer(player);
-                    Player saved = PlayerManager.loadPlayer(state.username);
-                    System.out.println("Saved hash matches signup input: " + OpenBSDBCrypt.checkPassword(saved.passwordHash, password));
-                    state.state = ClientState.MENU;
-                    sendMessage(client, "Account Created! Enter 1 to login, or 2 to sign up.");
-                }
-
-                case LOGIN_PASSWORD -> {
-                    byte[] password = input.getBytes(StandardCharsets.UTF_8);
-                    Player player = PlayerManager.loadPlayer(state.username);
-                    if (player != null && player.passwordHash != null && password.length > 0 && password.length <= 72 && OpenBSDBCrypt.checkPassword(player.passwordHash, password)) {
-                        state.player = player;
-                        state.state = ClientState.AUTHENTICATED;
-                        sendMessage(client, "Welcome, " + player.name + "!\nyou are logged in");
-                    } else {
-                        sendMessage(client, "Incorrect password, please try again");
-                    }
-                    
-                    // my previous login password code, now above being updated to the hashes...
-                    /*String username = input.trim();
-                    Player player = PlayerManager.loadPlayer(state.username);
-
-                    if (player != null && input.equals(player.password)) {
-                        state.player = player;
-                        state.state = ClientState.AUTHENTICATED;
-                        sendMessage(client, "Welcome, " + player.name + "!");
-                    } else {
-                        sendMessage(client, "Incorrect password, please try again");
-                    }*/
-
+                    default -> sendMessage(client, "1: Login, 2: Sign up");
                 }
             }
+            
+            case LOGIN_USERNAME, REGISTER_USERNAME -> {
+                String username = input.trim(); 
+                boolean signingUp = state.state == ClientState.REGISTER_USERNAME;
+                if (!username.matches("[a-zA-Z0-9_]{1,24}")) {
+                    sendMessage(client, "Use 1-24 letters, numbers, or underscores. Try again: ");
+                } else if (signingUp && PlayerManager.playerExists(username)) {
+                    sendMessage(client, "That username is taken. Please choose another: ");
+                } else if (!signingUp && !PlayerManager.playerExists(username)) {
+                    sendMessage(client, "Player not found. Please try another username: ");
+                } else {
+                    state.username = username;
+                    state.state = signingUp ? ClientState.REGISTER_PASSWORD : ClientState.LOGIN_PASSWORD;
+                    sendMessage(client, signingUp ? "Choose a Password: " : "Enter your password: ");
+                }
+            }
+
+            case REGISTER_PASSWORD -> {
+                byte[] password = input.getBytes(StandardCharsets.UTF_8);
+                if (password.length == 0 || password.length > 72) {
+                    sendMessage(client, "Choose a password between 1 and 72 UTF-8 bytes.");
+                    return;
+                }
+                byte[] salt = new byte[16];
+                new SecureRandom().nextBytes(salt);
+                Player player = new Player(state.username);
+                player.passwordHash = OpenBSDBCrypt.generate(password, salt, 12);
+                PlayerManager.savePlayer(player);
+                Player saved = PlayerManager.loadPlayer(state.username);
+                System.out.println("Saved hash matches signup input: " + OpenBSDBCrypt.checkPassword(saved.passwordHash, password));
+                state.state = ClientState.MENU;
+                sendMessage(client, "Account Created! Enter 1 to login, or 2 to sign up.");
+            }
+
+            case LOGIN_PASSWORD -> {
+                byte[] password = input.getBytes(StandardCharsets.UTF_8);
+                Player player = PlayerManager.loadPlayer(state.username);
+                if (player != null && player.passwordHash != null && password.length > 0 && password.length <= 72 && OpenBSDBCrypt.checkPassword(player.passwordHash, password)) {
+                    state.player = player;
+                    state.state = ClientState.AUTHENTICATED;
+                    sendMessage(client, "Welcome, " + player.name + "!\nyou are logged in");
+                } else {
+                    sendMessage(client, "Incorrect password, please try again");
+                }
+                
+                // my previous login password code, now above being updated to the hashes...
+                /*String username = input.trim();
+                Player player = PlayerManager.loadPlayer(state.username);
+
+                if (player != null && input.equals(player.password)) {
+                    state.player = player;
+                    state.state = ClientState.AUTHENTICATED;
+                    sendMessage(client, "Welcome, " + player.name + "!");
+                } else {
+                    sendMessage(client, "Incorrect password, please try again");
+                }*/
+
+            }
+        }
     }
 
 
