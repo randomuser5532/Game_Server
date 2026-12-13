@@ -135,6 +135,7 @@ public class Main {
             System.out.println("player wants to refill water");
             state.player.items.add("water");
             sendMessage(client, "you have refilled water");
+            PlayerManager.savePlayer(state.player);
         }
 
         if (input.equals("purchase soil")) {
@@ -152,14 +153,18 @@ public class Main {
         if (input.equals("sell plant")) {
             System.out.println("Client " + state.player.name + " wants to sell plant");
             if (state.player.items.contains("plant")) {
-                System.out.println("player wants to sell plant");
-                sendMessage(client, "you want to sell plant");
                 state.player.items.remove("plant");
-                state.player.money += 40;
-                System.out.println("+$40 added, money is now " + state.player.money);
-                sendMessage(client, "+$40 added, money is now " + state.player.money);
-                state.player.exp += 20;
-                sendMessage(client, "experience increased by 20");
+                state.player.money += 60;
+                sendMessage(client, "Plant sold");
+                System.out.println("+$60 added, money is now " + state.player.money);
+                sendMessage(client, "+$60 added, money is now " + state.player.money);
+                state.player.addExperience(5);
+
+                sendMessage(client, "+5 exp");
+                PlayerManager.savePlayer(state.player); 
+
+            } else {
+                sendMessage(client, "plant is not in inventory to be able to sell");
             }
         }
         

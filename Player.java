@@ -27,4 +27,25 @@ public class Player {
         + "Items: " + this.items;
     }
 
+    public int getRequiredExp() {
+        if (level <= 15) {
+            return 2 * level + 7;
+        }
+        else if (level <= 30) {
+            return 5 * level - 38; 
+        }
+        else {
+            return 9 * level - 158; 
+        }
+    }
+
+    public void addExperience(int amount) {
+        exp += amount; 
+
+        while (exp >= getRequiredExp()) {
+            exp -= getRequiredExp();
+            level++; 
+        }
+    }
+
 }
