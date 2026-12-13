@@ -99,13 +99,13 @@ public class Main {
             if (state.player.items.contains("seed") && state.player.items.contains("soil") && state.player.items.contains("water")) {
                 System.out.println("Player has all items to plant seed");
                 state.player.items.remove("seed");
-                sendMessage(client, "Seed has been removed");
+                //sendMessage(client, "Seed has been removed");
                 state.player.items.remove("soil");
-                sendMessage(client, "Soil has been removed");
+                //sendMessage(client, "Soil has been removed");
                 state.player.items.remove("water");
-                sendMessage(client, "Water has been removed");
+                //sendMessage(client, "Water has been removed");
                 state.player.items.add("plant");
-                sendMessage(client, "Plant has been added");
+                //sendMessage(client, "Plant has been added");
             }
             else {
                 sendMessage(client, "You need seed soil water");
@@ -147,6 +147,18 @@ public class Main {
 
             PlayerManager.savePlayer(state.player);
             System.out.println("Player saved");
+        }
+
+        if (input.equals("sell plant")) {
+            System.out.println("Client " + state.player.name + " wants to sell plant");
+            if (state.player.items.contains("plant")) {
+                System.out.println("player wants to sell plant");
+                sendMessage(client, "you want to sell plant");
+                state.player.items.remove("plant");
+                state.player.money += 40;
+                System.out.println("+$40 added, money is now " + state.player.money);
+                sendMessage(client, "+$40 added, money is now " + state.player.money);
+            }
         }
         
         
