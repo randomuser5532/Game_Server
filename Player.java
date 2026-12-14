@@ -50,4 +50,8 @@ public class Player {
         }
     }
 
+    public String outputStats() {
+        return "inside output stats";
+    }
+
 }

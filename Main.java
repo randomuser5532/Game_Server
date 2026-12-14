@@ -1,6 +1,7 @@
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.channels.*;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets; 
@@ -10,6 +11,7 @@ import org.bouncycastle.crypto.generators.OpenBSDBCrypt;
 
 public class Main {
 
+    public static final HashMap<SocketChannel, Client> clients = new HashMap<>();
     public static void main(String[] args) throws IOException {
 
         // Initialize the server.
@@ -74,6 +76,34 @@ public class Main {
         // when calling this function remember its sendMessage(client, "your message");
         ByteBuffer output = ByteBuffer.wrap((message + "\r\n").getBytes(StandardCharsets.UTF_8));
         client.write(output);
+    }
+
+    // i am now going to attempt to incorporate a hashmap to handle commands
+    public static void handleInput__(SocketChannel client, Client state, String input) throws IOException {
+        HashMap<String, Runnable> commands = new HashMap<>();
+        
+    }
+
+    public static void outputClients(SocketChannel client) throws IOException {
+        sendMessage(client, "[Connected Clients]");
+        int count = 0; 
+
+        for (var entry : clients.entrySet()) {
+            SocketChannel connection = entry.getKey();
+            Client conn = entry.getValue(); 
+
+            count++; 
+
+            String address = connection.getRemoteAddress().toString();
+            String status = conn.state.name(); 
+            String username = "Not logged in";
+
+            if (conn.state == ClientState.AUTHENTICATED && conn.player != null) {
+                username = conn.player.name;
+            } 
+            sendMessage(client, "[" + count + "] " + address + " | " + status + " | " + username);
+        }
+        sendMessage(client, "Total clients: " + clients.size());
     }
 
     public static void handleInput(SocketChannel client, Client state, String input) throws IOException { 
@@ -144,6 +174,15 @@ public class Main {
 
             } else {
                 sendMessage(client, "plant is not in inventory to be able to sell");
+            }
+        }
+        if (input.equals("list clients")) {
+            if (state.player.isAdmin) {
+                outputClients(client);
+
+            }
+            else {
+                sendMessage(client, "not admin");
             }
         }
         
@@ -237,17 +276,23 @@ public class Main {
 
             client.configureBlocking(false);
 
+            Client state = new Client(); 
+
             client.register(
                 selector,
                 SelectionKey.OP_READ,
-                new Client()
+                state 
             );
-
+            
+            // add connected client to hashmap
+            clients.put(client, state);
+            
             System.out.println(
                 "Client connected: " +
                 client.getRemoteAddress()
             );
             sendMessage(client, "Thank you for connecting!");
+            
             
         }
     }
