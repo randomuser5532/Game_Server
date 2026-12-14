@@ -1,35 +1,44 @@
+import java.io.IOException;
+import java.nio.channels.SocketChannel; 
+
 public class Commands {
-    public static void functionOne() {
-        System.out.println("In function 1 from commands.java");
+    public static void stats(SocketChannel client, Client state, String[] args) throws IOException {
+        Main.sendMessage(client, state.player.getStats());
+        
     }
 
-    public static void functionTwo() {
-        System.out.println("In function 2 from commands.java");
+    void execute(SocketChannel client, Client state) throws IOException {
+        Main.sendMessage(client, state.player.getStats());
     }
+
+    public static void sell(SocketChannel client, Client state, String[] args) throws IOException {
+        if (args.length == 0) {
+            Main.sendMessage(client, "Usage: sell <item>");
+            return;
+        }
+
+        String item = args[0];
+
+        System.out.println("Client wants to sell: " + item);
+
+        Main.sendMessage(client, "You want to sell " + item);
+
+    }
+
+    public static void purchase(SocketChannel client, Client state, String[] args) throws IOException {
+        
+        if (args.length == 0) {
+            Main.sendMessage(client, "Usage: purchase <item>");
+            return;
+        }
+
+        String item = args[0];
+
+        System.out.println("Client wants to purchase: " + item);
+        Main.sendMessage(client, "You want to purchase: " + item);
+
+    }
+
 
 }
 
-/*         Scanner scnr = new Scanner(System.in);
-
-        HashMap<String, Runnable> commands = new HashMap<>();
-
-        commands.put("one", Commands::functionOne);
-        commands.put("two", Commands::functionTwo);
-
-        while(true) {
-            System.out.print("Command: ");
-            String input = scnr.nextLine();
-
-            if (commands.containsKey(input)) {
-                commands.get(input).run();
-            } 
-            if (input.equals("exit")) {
-                break;
-            }
-            else {
-                System.out.println("Unknown Command");
-            }
-        }
-
-        scnr.close();
-*/

@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets; 
-
+import java.util.Arrays; 
 import java.security.SecureRandom;
 import org.bouncycastle.crypto.generators.OpenBSDBCrypt; 
 
@@ -13,6 +13,8 @@ public class Main {
 
     public static final HashMap<SocketChannel, Client> clients = new HashMap<>();
     public static void main(String[] args) throws IOException {
+
+        initializeCommands();
 
         // Initialize the server.
         Selector selector = Selector.open();
@@ -78,9 +80,33 @@ public class Main {
         client.write(output);
     }
 
+    private static final HashMap<String, Command> commands = new HashMap<>();
+
+    public static void initializeCommands() {
+        commands.put("stats", Commands::stats);
+        commands.put("sell", Commands::sell);
+        commands.put("purchase", Commands::purchase);
+
+    }
+
     // i am now going to attempt to incorporate a hashmap to handle commands
-    public static void handleInput__(SocketChannel client, Client state, String input) throws IOException {
-        HashMap<String, Runnable> commands = new HashMap<>();
+    public static void handleInput(SocketChannel client, Client state, String input) throws IOException {
+        
+        if (input.isBlank()) {
+            return; 
+        }
+
+        String[] parts = input.trim().split("\\s+");
+        String commandName = parts[0];
+        String[] args = Arrays.copyOfRange(parts, 1, parts.length);
+
+        Command command = commands.get(commandName);
+
+        if (command != null) {
+            command.execute(client, state, args);
+        } else {
+            sendMessage(client, "Unknown command");
+        }
         
     }
 
@@ -106,7 +132,7 @@ public class Main {
         sendMessage(client, "Total clients: " + clients.size());
     }
 
-    public static void handleInput(SocketChannel client, Client state, String input) throws IOException { 
+    public static void handleInput__(SocketChannel client, Client state, String input) throws IOException { 
         sendMessage(client, "Inside handle input function");
         System.out.println("Received From Client: " + input);
         if (input.equals("stats")) {
