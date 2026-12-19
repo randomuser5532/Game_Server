@@ -86,7 +86,7 @@ public class Main {
         commands.put("stats", Commands::stats);
         commands.put("sell", Commands::sell);
         commands.put("purchase", Commands::purchase);
-
+        commands.put("help", Commands::help);
     }
 
     // i am now going to attempt to incorporate a hashmap to handle commands
